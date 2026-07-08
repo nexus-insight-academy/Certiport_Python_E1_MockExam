@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus · Certiport Python · Mock Exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#1927A1; --gold:#FABC1D; --red:#E4003D; --teal:#1BA4B0; --navy:#22235C;
+    --ink:#2a2d52; --paper:#fbfaff; --card:#ffffff; --soft:#eef1ff; --line:#e6e3f3;
+    --code:#1e1e2e; --code-ink:#e6e6f0; --green:#1f9d63;
+    --shadow:0 18px 40px -18px rgba(34,35,92,.35);
+    --shadow-sm:0 8px 22px -12px rgba(34,35,92,.30);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Nunito',sans-serif;color:var(--ink);
+    background:
+      radial-gradient(820px 520px at 12% -8%, rgba(250,188,29,.16), transparent 60%),
+      radial-gradient(720px 540px at 100% 0%, rgba(27,164,176,.16), transparent 58%),
+      radial-gradient(700px 600px at 80% 110%, rgba(228,0,61,.10), transparent 60%),
+      var(--paper);
+    min-height:100%;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  .blob{position:fixed;border-radius:50%;filter:blur(8px);opacity:.10;z-index:0;pointer-events:none}
+  .b1{width:180px;height:180px;background:var(--gold);top:18%;left:-40px;animation:float 11s ease-in-out infinite}
+  .b2{width:140px;height:140px;background:var(--teal);bottom:8%;left:6%;animation:float 9s ease-in-out infinite reverse}
+  .b3{width:160px;height:160px;background:var(--red);top:24%;right:-30px;animation:float 13s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
+  @media (prefers-reduced-motion: reduce){ .blob{animation:none} }
+
+  .wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:24px 18px 90px}
+
+  header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{font-family:'Fredoka',sans-serif;font-weight:700;font-size:30px;letter-spacing:.5px;line-height:1}
+  .logo .n{color:var(--blue)} .logo .e{color:var(--gold)} .logo .x{color:var(--teal)} .logo .u{color:var(--red)} .logo .s{color:var(--blue)}
+  .logo small{display:block;font-family:'Nunito';font-weight:800;font-size:11px;letter-spacing:2px;color:var(--navy);text-transform:uppercase}
+  .pill{background:var(--navy);color:#fff;font-family:'Fredoka';font-weight:600;font-size:13px;padding:7px 14px;border-radius:999px}
+
+  .ribbon{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+  .tag{font-family:'Fredoka';font-weight:500;font-size:12px;color:#fff;padding:5px 12px;border-radius:8px;letter-spacing:.4px}
+  .tag:nth-child(1){background:var(--blue)} .tag:nth-child(2){background:var(--gold);color:var(--navy)}
+  .tag:nth-child(3){background:var(--teal)} .tag:nth-child(4){background:var(--red)}
+
+  h1.title{font-family:'Fredoka';font-weight:700;font-size:30px;color:var(--navy);margin-bottom:4px}
+  .sub{color:#6b6e94;font-weight:600;margin-bottom:18px}
+
+  .panel{display:none;animation:fade .25s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow-sm);margin-bottom:16px}
+  .card h3{font-family:'Fredoka';font-weight:700;font-size:19px;color:var(--navy);margin-bottom:10px}
+  .card p{color:#565a86;font-weight:600;font-size:14.5px;line-height:1.6}
+
+  .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  @media(max-width:680px){.parts{grid-template-columns:1fr}}
+  .part{border:2px solid var(--line);border-radius:14px;padding:14px;position:relative;overflow:hidden}
+  .part .bar{position:absolute;left:0;top:0;bottom:0;width:6px}
+  .part:nth-child(1) .bar{background:var(--blue)} .part:nth-child(2) .bar{background:var(--gold)} .part:nth-child(3) .bar{background:var(--red)}
+  .part b{font-family:'Fredoka';color:var(--navy);display:block;margin-bottom:4px;font-size:15px}
+  .part span{font-size:13px;color:#6b6e94;font-weight:700}
+
+  .rbtn{cursor:pointer;border:none;font-family:'Fredoka';font-weight:600;font-size:15px;padding:11px 24px;border-radius:999px;background:var(--blue);color:#fff;transition:.15s;box-shadow:var(--shadow-sm)}
+  .rbtn:hover{transform:translateY(-2px)}
+  .rbtn.teal{background:var(--teal)} .rbtn.red{background:var(--red)} .rbtn.gold{background:var(--gold);color:var(--navy)}
+  .rbtn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line);box-shadow:none}
+  .rbtn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+
+  /* history */
+  .hist-empty{color:#8a8db2;font-weight:700;font-size:14px;padding:8px 0}
+  .attempt{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .attempt:last-child{border-bottom:none}
+  .attempt .when{font-size:12.5px;font-weight:700;color:#8a8db2;min-width:118px}
+  .attempt .score{font-family:'Fredoka';font-weight:700;font-size:17px;color:var(--navy);min-width:86px}
+  .attempt .badge{font-family:'Fredoka';font-weight:600;font-size:11.5px;padding:3px 10px;border-radius:999px;color:#fff}
+  .badge.pass{background:var(--green)} .badge.fail{background:var(--red)}
+  .attempt .meter{flex:1;height:10px;background:var(--soft);border-radius:999px;overflow:hidden;min-width:80px}
+  .attempt .meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--blue))}
+  .trend{font-size:13px;font-weight:800;margin-left:4px}
+  .trend.up{color:var(--green)} .trend.down{color:var(--red)} .trend.flat{color:#8a8db2}
+
+  /* exam header */
+  .exam-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .part-chip{font-family:'Fredoka';font-weight:600;font-size:13px;color:#fff;background:var(--blue);padding:6px 14px;border-radius:999px}
+  .part-chip.p2{background:var(--gold);color:var(--navy)} .part-chip.p3{background:var(--red)}
+  .timer{font-family:'Fredoka';font-weight:700;font-size:20px;color:var(--navy);background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 16px}
+  .timer.low{color:var(--red);border-color:var(--red);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.55}}
+
+  .dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .dot{cursor:default;width:30px;height:30px;border-radius:9px;border:2px solid var(--line);background:#fff;font-family:'Fredoka';font-weight:600;font-size:12px;color:var(--navy);display:flex;align-items:center;justify-content:center;transition:.12s}
+  .dot.done{background:var(--soft);border-color:var(--blue);color:var(--blue)}
+  .dot.cur{background:var(--navy);border-color:var(--navy);color:#fff}
+
+  .q-card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow-sm)}
+  .q-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .qtype{font-family:'Fredoka';font-weight:600;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;padding:4px 12px;border-radius:999px;color:#fff;background:var(--teal)}
+  .qtype.multi{background:var(--gold);color:var(--navy)} .qtype.block{background:var(--blue)} .qtype.codew{background:var(--navy)} .qtype.tricky{background:var(--red)}
+  .q-meta .idx{font-weight:800;font-size:13px;color:#8a8db2}
+  .q-text{font-weight:800;font-size:16.5px;color:var(--navy);line-height:1.55;margin-bottom:12px}
+  .q-note{font-size:13px;font-weight:700;color:#8a8db2;margin:-4px 0 12px}
+
+  .codeblock{background:var(--code);color:var(--code-ink);border-radius:12px;padding:14px 16px;font-family:'Consolas','Menlo','Courier New',monospace;font-size:14.5px;line-height:1.55;white-space:pre;overflow-x:auto;margin-bottom:14px}
+  .codeblock .cm{color:#7ec27e}
+  .inline{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-family:'Consolas',monospace;font-size:.92em;color:var(--blue);font-weight:700}
+
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{cursor:pointer;display:flex;align-items:flex-start;gap:12px;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;transition:.12s;font-weight:700;font-size:14.5px}
+  .opt:hover{border-color:var(--teal)}
+  .opt.sel{border-color:var(--blue);background:var(--soft)}
+  .opt .box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;font-weight:900}
+  .opt.round .box{border-radius:50%}
+  .opt.sel .box{background:var(--blue);border-color:var(--blue)}
+  .opt pre{font-family:'Consolas','Menlo',monospace;font-size:13.5px;line-height:1.5;white-space:pre;overflow-x:auto}
+
+  .code-area{width:100%;min-height:210px;resize:vertical;background:var(--code);color:var(--code-ink);border:2px solid transparent;border-radius:12px;padding:14px 16px;font-family:'Consolas','Menlo','Courier New',monospace;font-size:14.5px;line-height:1.55;outline:none;white-space:pre;overflow-x:auto}
+  .code-area:focus{border-color:var(--teal)}
+
+  .exam-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px}
+
+  /* results */
+  .score-hero{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  .gauge{position:relative;width:150px;height:150px;flex:none}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .val b{font-family:'Fredoka';font-weight:700;font-size:34px;color:var(--navy);line-height:1}
+  .gauge .val span{font-size:11.5px;font-weight:800;color:#8a8db2;letter-spacing:1px}
+  .verdict{font-family:'Fredoka';font-weight:700;font-size:24px}
+  .verdict.pass{color:var(--green)} .verdict.fail{color:var(--red)}
+  .score-hero p{margin-top:6px}
+  .break{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  @media(max-width:680px){.break{grid-template-columns:1fr}}
+  .brk{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+  .brk b{font-family:'Fredoka';color:var(--navy);font-size:14px;display:block;margin-bottom:6px}
+  .brk .nums{font-family:'Fredoka';font-weight:700;font-size:20px;color:var(--blue)}
+  .brk .meter{height:9px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:8px}
+  .brk .meter i{display:block;height:100%;border-radius:999px}
+
+  .rev{border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;background:#fff}
+  .rev.wrong{border-color:#f3c1cf;background:#fff7f9}
+  .rev.right{border-color:#cdeadb;background:#f6fdf9}
+  .rev-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .rev-head .mark{font-family:'Fredoka';font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px;color:#fff}
+  .rev.right .mark{background:var(--green)} .rev.wrong .mark{background:var(--red)}
+  .rev-head .where{font-size:12px;font-weight:800;color:#8a8db2}
+  .rev .q-text{font-size:15px;margin-bottom:8px}
+  .rev .ans-line{font-size:14px;font-weight:700;margin:4px 0}
+  .rev .ans-line b{color:var(--navy)}
+  .rev .you{color:var(--red)} .rev .cor{color:var(--green)}
+  .rev pre.mini{background:var(--code);color:var(--code-ink);border-radius:10px;padding:10px 12px;font-family:'Consolas',monospace;font-size:13px;line-height:1.5;white-space:pre;overflow-x:auto;margin:6px 0}
+  .rev .why{font-size:13.5px;font-weight:700;color:#565a86;background:var(--soft);border-radius:10px;padding:9px 12px;margin-top:8px}
+
+  .filejack{display:none}
+  footer{margin-top:36px;text-align:center;font-size:12.5px;font-weight:700;color:#8a8db2}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="logo"><span class="n">N</span><span class="e">e</span><span class="x">x</span><span class="u">u</span><span class="s">s</span><small>insight academy</small></div>
+  </div>
+  <div class="pill">Certiport ITS Python</div>
+</header>
+
+<div class="ribbon">
+  <span class="tag">MOCK EXAM</span>
+  <span class="tag">DOMAIN 1</span>
+  <span class="tag">DOMAIN 2</span>
+  <span class="tag">FILE I/O</span>
+</div>
+
+<h1 class="title">Python Mock Exam</h1>
+<div class="sub">A shortened Certiport-style exam &middot; find your current level and track your progress</div>
+
+<!-- ================= HOME ================= -->
+<div class="panel active" id="pHome">
+
+  <div class="card">
+    <h3>&#128221; How the exam works</h3>
+    <p>The real Certiport exam lasts 50 minutes and has 3 parts. This mock version covers only the topics
+    you have already studied, so it is shorter: <b>26 tasks &middot; 30 minutes &middot; 1000 points max &middot; 700 to pass</b>.
+    There is <b>no feedback during the exam</b> and <b>no going back</b>: once you move to the next question, your answer is locked &mdash; just like the real one. You will see all your mistakes at the end.</p>
+    <div class="parts">
+      <div class="part"><span class="bar"></span><b>Part 1 &middot; Theory</b><span>12 questions &middot; 300 pts<br>Data types, operators, decisions, loops, print format</span></div>
+      <div class="part"><span class="bar"></span><b>Part 2 &middot; Practical</b><span>6 coding tasks &middot; 420 pts<br>Type your code after # ADD YOUR CODE HERE</span></div>
+      <div class="part"><span class="bar"></span><b>Part 3 &middot; Tricky theory</b><span>8 questions &middot; 280 pts<br>Read the code, predict the result</span></div>
+    </div>
+    <div class="btn-row">
+      <button class="rbtn" id="btnStart">&#9654;&#65039; Start the exam</button>
+      <span style="font-size:13px;font-weight:800;color:#8a8db2">&#9200; The timer starts immediately</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>&#128200; Your progress <span id="trendTag"></span></h3>
+    <div id="histBox"></div>
+    <div class="btn-row">
+      <button class="rbtn ghost" id="btnExport">&#128190; Save progress to file</button>
+      <button class="rbtn ghost" id="btnImport">&#128194; Load progress from file</button>
+      <input type="file" id="fileIn" class="filejack" accept=".json,application/json">
+    </div>
+    <p style="margin-top:10px;font-size:13px">&#128161; Results are stored in this browser automatically.
+    To keep them safe even if the browser cache is cleared (or to move them to another computer),
+    save the progress file and load it back later.</p>
+  </div>
+
+</div>
+
+<!-- ================= EXAM ================= -->
+<div class="panel" id="pExam">
+  <div class="exam-top">
+    <span class="part-chip" id="partChip">Part 1 &middot; Theory</span>
+    <span class="timer" id="timer">30:00</span>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div id="examBody"></div>
+  <div class="exam-foot">
+    <span style="font-size:13px;font-weight:800;color:#8a8db2">&#128274; No going back &mdash; answers lock when you continue</span>
+    <span style="font-size:13px;font-weight:800;color:#8a8db2" id="doneCount"></span>
+    <span>
+      <button class="rbtn teal" id="btnNext">Next &rarr;</button>
+      <button class="rbtn red" id="btnFinish" style="display:none">&#127937; Finish exam</button>
+    </span>
+  </div>
+</div>
+
+<!-- ================= RESULTS ================= -->
+<div class="panel" id="pResult">
+  <div class="card">
+    <div class="score-hero">
+      <div class="gauge">
+        <svg width="150" height="150" viewBox="0 0 150 150">
+          <circle cx="75" cy="75" r="64" fill="none" stroke="#eef1ff" stroke-width="14"/>
+          <circle id="gArc" cx="75" cy="75" r="64" fill="none" stroke="#1BA4B0" stroke-width="14"
+                  stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402"/>
+        </svg>
+        <div class="val"><b id="gScore">0</b><span>/ 1000</span></div>
+      </div>
+      <div>
+        <div class="verdict" id="verdict"></div>
+        <p id="verdictNote" style="font-weight:700;color:#565a86;max-width:480px"></p>
+        <div class="btn-row">
+          <button class="rbtn" id="btnRetake">&#8635; Try again</button>
+          <button class="rbtn ghost" id="btnHome">&#127968; Home &amp; progress</button>
+          <button class="rbtn gold" id="btnExport2">&#128190; Save progress to file</button>
+        </div>
+      </div>
+    </div>
+    <div class="break" id="breakBox"></div>
+  </div>
+
+  <div class="card">
+    <h3>&#128269; Review of your mistakes</h3>
+    <p id="revIntro" style="margin-bottom:12px"></p>
+    <div id="revBox"></div>
+    <div class="btn-row">
+      <button class="rbtn ghost" id="btnShowAll">Show all answers</button>
+    </div>
+  </div>
+</div>
+
+<footer>Nexus Insight Academy &middot; Certiport IT Specialist &middot; Python &middot; Mock Exam</footer>
+</div>
+
+<script>
+'use strict';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* ============================================================
+   EXAM CONTENT
+   part 1 = simple theory (30 pts each)
+   part 2 = practical coding, Certiport editor style (80 pts each)
+   part 3 = tricky code-reading theory (50 pts each)
+   ============================================================ */
+var EXAM=[
+/* ---------------- PART 1 : THEORY ---------------- */
+{part:1,type:'single',pts:25,
+ q:'What is the data type of the value 3.14?',
+ opts:['int','float','str','bool'],ans:1,
+ e:'Numbers with a decimal point are float. Whole numbers are int.'},
+
+{part:1,type:'single',pts:25,
+ q:'What will this code print?',
+ code:'print(10 // 3)',
+ opts:['3.33','3','1','4'],ans:1,
+ e:'// is floor division: it divides and drops the fractional part, so 10 // 3 is 3.'},
+
+{part:1,type:'single',pts:25,
+ q:'What will this code print?',
+ code:'print("5" + "3")',
+ opts:['8','53','5 3','Error'],ans:1,
+ e:'Both values are strings, so + joins them together (concatenation): "53".'},
+
+{part:1,type:'multi',pts:25,
+ q:'Select ALL valid variable names.',
+ opts:['total_sum','2players','user name','score2'],ans:[0,3],
+ e:'A variable name cannot start with a digit and cannot contain spaces.'},
+
+{part:1,type:'block',pts:25,
+ q:'The program must read the user\u2019s age from the keyboard as a NUMBER. Choose the correct code block.',
+ opts:["age = input(int())","age = int(input('Age: '))","age = input('Age: ')","int age = input('Age: ')"],ans:1,
+ e:'input() always returns a string, so we wrap it with int() to get a number.'},
+
+{part:1,type:'single',pts:25,
+ q:'What will this code print?',
+ code:'print(5 == "5")',
+ opts:['True','False','5','Error'],ans:1,
+ e:'The number 5 and the string "5" are different types, so == returns False.'},
+
+{part:1,type:'multi',pts:25,
+ q:'Select ALL comparison operators.',
+ opts:['==','!=','=','<='],ans:[0,1,3],
+ e:'A single = is assignment, not comparison. Comparison operators: == != < > <= >=.'},
+
+{part:1,type:'block',pts:25,
+ q:'Choose the block that prints "Positive" ONLY when x is greater than 0.',
+ opts:['if x > 0:\n    print("Positive")','if x >= 0:\n    print("Positive")','if x > 0\n    print("Positive")','while x > 0:\n    print("Positive")'],ans:0,
+ e:'We need a strict > (0 is not positive), a colon after the condition, and if (not while, which repeats).'},
+
+{part:1,type:'single',pts:25,
+ q:'What will this code print?',
+ code:'print(not (True and False))',
+ opts:['True','False','None','Error'],ans:0,
+ e:'True and False gives False, and not False gives True.'},
+
+{part:1,type:'single',pts:25,
+ q:'Which numbers does range(2, 10, 2) produce?',
+ opts:['2 4 6 8 10','2 4 6 8','4 6 8 10','2 3 4 5 6 7 8 9'],ans:1,
+ e:'Start at 2, step by 2, stop BEFORE 10: 2, 4, 6, 8.'},
+
+{part:1,type:'single',pts:25,
+ q:'What will this code print?',
+ code:"print('I', 'love', 'Python')",
+ opts:['IlovePython','I love Python','I, love, Python','Error'],ans:1,
+ e:'When values are passed with commas, print() adds a space between them automatically.'},
+
+{part:1,type:'block',pts:25,
+ q:'The variable name stores "Anna". Choose the block that prints exactly: Hello, Anna!',
+ opts:["print(f'Hello, {name}!')","print('Hello, {name}!')","print(f'Hello, name!')","print('Hello,' + name + '!')"],ans:0,
+ e:'An f-string needs the f prefix AND {name} in curly braces. Without f, {name} is printed literally.'},
+
+/* ---------------- PART 2 : PRACTICAL ---------------- */
+{part:2,type:'code',pts:70,
+ q:'Calculate the total cost into a variable named total and print it. Do not change the existing code.',
+ starter:'# Default data\nprice = 25\nqty = 4\n\n# Task: create a variable total = price * qty\n# and print the result\n\n# ADD YOUR CODE HERE\n',
+ need:['total = price * qty','print(total'],
+ sol:'total = price * qty\nprint(total)',
+ e:'Multiply with * and print the variable itself \u2014 no quotes around total.'},
+
+{part:2,type:'code',pts:70,
+ q:'Print "Even" if number is even, otherwise print "Odd". Check it with number % 2 == 0. Do not change the existing code.',
+ starter:'# Default data\nnumber = 17\n\n# Task: print "Even" if number is even,\n# otherwise print "Odd" (use % 2 == 0)\n\n# ADD YOUR CODE HERE\n',
+ need:['if number % 2 == 0','else','print("Even','print("Odd'],
+ sol:'if number % 2 == 0:\n    print("Even")\nelse:\n    print("Odd")',
+ e:'% gives the remainder. Remainder 0 after dividing by 2 means the number is even.'},
+
+{part:2,type:'code',pts:70,
+ q:'Use a for loop with range() to add all numbers from 1 to 10 into total, then print total. Do not change the existing code.',
+ starter:'# Default data\ntotal = 0\n\n# Task: add the numbers 1..10 to total\n# using a for loop and range(),\n# then print total\n\n# ADD YOUR CODE HERE\n',
+ need:['for','range(','print(total'],
+ oneof:[['total +=','total = total +']],
+ sol:'for i in range(1, 11):\n    total += i\nprint(total)',
+ e:'range(1, 11) stops before 11, so it gives 1..10. += adds each number to total.'},
+
+{part:2,type:'code',pts:70,
+ q:'Use a while loop to print a countdown from n to 1 (5 4 3 2 1, one number per line). Do NOT use a for loop. Do not change the existing code.',
+ starter:'# Default data\nn = 5\n\n# Task: print a countdown from n to 1\n# using a while loop\n\n# ADD YOUR CODE HERE\n',
+ need:['while','print('],
+ oneof:[['n -= 1','n = n - 1']],
+ avoid:['for '],
+ sol:'while n > 0:\n    print(n)\n    n -= 1',
+ e:'The loop runs while n > 0. Inside: print n, then decrease it, or the loop never ends.'},
+
+{part:2,type:'code',pts:70,
+ q:'Write message into the file notes.txt (write mode), then open the file again in read mode and print its content. Use the with statement both times. Do not change the existing code.',
+ starter:'# Default data\nmessage = "Python is fun"\n\n# Task: write message into notes.txt,\n# then read the file and print its content\n\n# ADD YOUR CODE HERE\n',
+ need:["with open('notes.txt', 'w')",'.write(message',"with open('notes.txt', 'r')",'.read()','print('],
+ sol:"with open('notes.txt', 'w') as file:\n    file.write(message)\n\nwith open('notes.txt', 'r') as file:\n    print(file.read())",
+ e:'Mode "w" writes, mode "r" reads. with closes the file automatically after the block.'},
+
+{part:2,type:'code',pts:70,
+ q:'Using an f-string, print exactly one line: Total: <price> USD, where the price is shown with exactly 2 decimal places (use :.2f). Do not change the existing code.',
+ starter:'# Default data\nprice = 49.5\n\n# Task: using an f-string with :.2f\n# print the line ->  Total: 49.50 USD\n\n# ADD YOUR CODE HERE\n',
+ need:['print(f"','{price:.2f}','USD'],
+ sol:'print(f"Total: {price:.2f} USD")',
+ e:'Inside an f-string, {price:.2f} shows the number with exactly 2 digits after the decimal point.'},
+
+/* ---------------- PART 3 : TRICKY THEORY ---------------- */
+{part:3,type:'tricky',pts:35,
+ q:'What will this code print?',
+ code:"for i in range(5):\n    if i == 3:\n        break\n    print(i, end=' ')",
+ opts:['0 1 2','0 1 2 3','0 1 2 3 4','3'],ans:0,
+ e:'break stops the loop BEFORE printing 3 \u2014 the check happens first.'},
+
+{part:3,type:'tricky',pts:35,
+ q:'What will this code print?',
+ code:"for i in range(1, 6):\n    if i % 2 == 0:\n        continue\n    print(i, end=' ')",
+ opts:['1 3 5','2 4','1 2 3 4 5','1 3 5 7'],ans:0,
+ e:'continue skips the rest of the loop body for even numbers, so only odd ones are printed.'},
+
+{part:3,type:'tricky',pts:35,
+ q:'What happens when this code runs?',
+ code:"with open('data.txt', 'w') as file:\n    file.write('hello')\n    print(file.read())",
+ opts:['It prints hello','It prints an empty string','Error: the file is not readable','It creates two files'],ans:2,
+ e:'Mode "w" is write-only. Calling read() raises io.UnsupportedOperation: not readable.'},
+
+{part:3,type:'tricky',pts:35,
+ q:'The file report.txt does NOT exist. What does this line do?',
+ code:"file = open('report.txt', 'w')",
+ opts:['Raises FileNotFoundError','Creates the file automatically','Opens it in read mode','Does nothing'],ans:1,
+ e:'In write mode Python creates the file automatically if it does not exist.'},
+
+{part:3,type:'tricky',pts:35,
+ q:'The file ghost.txt does NOT exist. What happens?',
+ code:"import os\n\nos.remove('ghost.txt')",
+ opts:['Nothing happens','FileNotFoundError','The file is created','It prints False'],ans:1,
+ e:'os.remove() on a missing file raises FileNotFoundError. Best practice: check os.path.exists() first.'},
+
+{part:3,type:'tricky',pts:35,
+ q:'What will this code print?',
+ code:'x = 0\nwhile x < 5:\n    x += 2\nprint(x)',
+ opts:['4','5','6','2 4 6'],ans:2,
+ e:'x becomes 2, 4, then 6. 6 fails the check x < 5, the loop ends, and print(x) is OUTSIDE the loop \u2014 it runs once and prints 6.'},
+
+{part:3,type:'tricky',pts:35,
+ q:'What will this code print?',
+ code:"pi = 3.14159\nprint(f'{pi:.2f}')",
+ opts:['3.14','3.1416','3,14','Error'],ans:0,
+ e:':.2f keeps exactly 2 digits after the decimal point, so 3.14159 becomes 3.14.'},
+
+{part:3,type:'tricky',pts:35,
+ q:'What will this code print?',
+ code:"print('{1} and {0}'.format('tea', 'coffee'))",
+ opts:['tea and coffee','coffee and tea','{1} and {0}','Error'],ans:1,
+ e:'The numbers in {} pick arguments by position: {1} is coffee, {0} is tea \u2014 format() lets you change the order.'}
+];
+
+var MAX_SCORE=1000, PASS=700, TIME_LIMIT=30*60;
+var PART_NAMES={1:'Part 1 \u00b7 Theory',2:'Part 2 \u00b7 Practical',3:'Part 3 \u00b7 Tricky theory'};
+var PART_MAX={1:300,2:420,3:280};
+
+/* ============================================================
+   PROGRESS HISTORY  (browser storage + file backup)
+   ============================================================ */
+var HKEY='nexus_py_mock_exam_v1';
+var memHist=[];
+function loadHist(){
+  try{
+    var raw=window.localStorage.getItem(HKEY);
+    if(raw){ var d=JSON.parse(raw); if(Array.isArray(d)) return d; }
+  }catch(err){}
+  return memHist.slice();
+}
+function saveHist(h){
+  memHist=h.slice();
+  try{ window.localStorage.setItem(HKEY,JSON.stringify(h)); }catch(err){}
+}
+function addAttempt(entry){
+  var h=loadHist();
+  h.unshift(entry);
+  h=h.slice(0,5);
+  saveHist(h);
+}
+function fmtDate(ts){
+  var d=new Date(ts);
+  var p=function(n){return (n<10?'0':'')+n;};
+  return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function renderHist(){
+  var h=loadHist(), box=$('histBox'), tt=$('trendTag');
+  if(!h.length){
+    box.innerHTML='<div class="hist-empty">No attempts yet \u2014 take the exam to see your progress here. The last 5 results are kept.</div>';
+    tt.textContent='';
+    return;
+  }
+  var rows=h.map(function(a){
+    return '<div class="attempt">'
+      +'<span class="when">'+esc(fmtDate(a.t))+'</span>'
+      +'<span class="score">'+a.s+' <span style="font-size:11px;color:#8a8db2">/ 1000</span></span>'
+      +'<span class="badge '+(a.p?'pass':'fail')+'">'+(a.p?'PASS':'TRY AGAIN')+'</span>'
+      +'<span class="meter"><i style="width:'+Math.round(a.s/10)+'%"></i></span>'
+      +'<span style="font-size:12px;font-weight:800;color:#8a8db2">'+a.w+' mistake'+(a.w===1?'':'s')+'</span>'
+      +'</div>';
+  }).join('');
+  box.innerHTML=rows;
+  if(h.length>=2){
+    var diff=h[0].s-h[1].s;
+    if(diff>0) tt.innerHTML='<span class="trend up">&#9650; +'+diff+' vs last try</span>';
+    else if(diff<0) tt.innerHTML='<span class="trend down">&#9660; '+diff+' vs last try</span>';
+    else tt.innerHTML='<span class="trend flat">= same as last try</span>';
+  } else tt.textContent='';
+}
+function exportHist(){
+  var data={app:'nexus-python-mock-exam',v:1,saved:Date.now(),attempts:loadHist()};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='nexus_python_exam_progress.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400);
+}
+function importHist(file){
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);
+      var inc=Array.isArray(d)?d:(d&&Array.isArray(d.attempts)?d.attempts:null);
+      if(!inc) throw new Error('bad');
+      var cur=loadHist(), seen={}, all=[];
+      cur.concat(inc).forEach(function(a){
+        if(a&&typeof a.t==='number'&&typeof a.s==='number'&&!seen[a.t]){ seen[a.t]=1; all.push(a); }
+      });
+      all.sort(function(x,y){return y.t-x.t;});
+      saveHist(all.slice(0,5));
+      renderHist();
+      alert('Progress loaded \u2014 '+Math.min(all.length,5)+' attempt(s) in the list now.');
+    }catch(err){ alert('This file does not look like a Nexus progress file.'); }
+  };
+  r.readAsText(file);
+}
+
+/* ============================================================
+   EXAM ENGINE
+   ============================================================ */
+var answers=[], cur=0, running=false, timeLeft=TIME_LIMIT, tick=null, results=null;
+
+function show(id){
+  ['pHome','pExam','pResult'].forEach(function(p){ $(p).classList.remove('active'); });
+  $(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startExam(){
+  answers=EXAM.map(function(it){ return it.type==='code'?it.starter:(it.type==='multi'?[]:null); });
+  cur=0; timeLeft=TIME_LIMIT; running=true; results=null;
+  show('pExam');
+  renderDots(); renderQ(); startTimer();
+}
+function startTimer(){
+  clearInterval(tick);
+  updTimer();
+  tick=setInterval(function(){
+    timeLeft--;
+    updTimer();
+    if(timeLeft<=0){ clearInterval(tick); finishExam(true); }
+  },1000);
+}
+function updTimer(){
+  var m=Math.floor(Math.max(timeLeft,0)/60), s=Math.max(timeLeft,0)%60;
+  var t=$('timer');
+  t.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  t.classList.toggle('low',timeLeft<=180);
+}
+function isAnswered(i){
+  var it=EXAM[i], a=answers[i];
+  if(it.type==='multi') return Array.isArray(a)&&a.length>0;
+  if(it.type==='code') return typeof a==='string'&&soft(a)!==soft(it.starter);
+  return a!==null&&a!==undefined;
+}
+function renderDots(){
+  var html=EXAM.map(function(it,i){
+    var cls='dot'+(i===cur?' cur':(i<cur?' done':''));
+    return '<span class="'+cls+'">'+(i+1)+'</span>';
+  }).join('');
+  $('dots').innerHTML=html;
+  var n=EXAM.reduce(function(acc,_,i){return acc+(isAnswered(i)?1:0);},0);
+  $('doneCount').textContent=n+' / '+EXAM.length+' answered';
+}
+
+function typeLabel(it){
+  if(it.type==='single') return '<span class="qtype">Choose one</span>';
+  if(it.type==='multi') return '<span class="qtype multi">Choose all correct</span>';
+  if(it.type==='block') return '<span class="qtype block">Choose the code block</span>';
+  if(it.type==='code') return '<span class="qtype codew">Write the code</span>';
+  return '<span class="qtype tricky">Read the code</span>';
+}
+function renderQ(){
+  var it=EXAM[cur];
+  var chip=$('partChip');
+  chip.textContent=PART_NAMES[it.part];
+  chip.className='part-chip'+(it.part===2?' p2':it.part===3?' p3':'');
+
+  var inner='<div class="q-card">'
+    +'<div class="q-meta">'+typeLabel(it)+'<span class="idx">Question '+(cur+1)+' / '+EXAM.length+' &middot; '+it.pts+' pts</span></div>'
+    +'<div class="q-text">'+esc(it.q)+'</div>';
+
+  if(it.type==='code'){
+    inner+='<div class="q-note">&#9999;&#65039; Type your solution AFTER the line <span class="inline"># ADD YOUR CODE HERE</span>. Do not delete or change the code above it. Tab = 4 spaces.</div>'
+      +'<textarea class="code-area" id="codeIn" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>';
+  }else{
+    if(it.code) inner+='<div class="codeblock">'+esc(it.code)+'</div>';
+    if(it.type==='multi') inner+='<div class="q-note">&#9757;&#65039; More than one answer can be correct.</div>';
+    inner+='<div class="opts">'+it.opts.map(function(o,j){
+      var sel=(it.type==='multi')?(answers[cur].indexOf(j)>=0):(answers[cur]===j);
+      var body=(it.type==='block'||o.indexOf('\n')>=0)?('<pre>'+esc(o)+'</pre>'):esc(o);
+      return '<div class="opt'+(it.type==='multi'?'':' round')+(sel?' sel':'')+'" data-j="'+j+'">'
+        +'<span class="box">'+(sel?'&#10003;':'')+'</span><span style="flex:1">'+body+'</span></div>';
+    }).join('')+'</div>';
+  }
+  inner+='</div>';
+  $('examBody').innerHTML=inner;
+
+  if(it.type==='code'){
+    var ta=$('codeIn');
+    ta.value=answers[cur];
+    ta.addEventListener('keydown',function(e){
+      if(e.key==='Tab'){
+        e.preventDefault();
+        var s=ta.selectionStart, en=ta.selectionEnd;
+        ta.value=ta.value.slice(0,s)+'    '+ta.value.slice(en);
+        ta.selectionStart=ta.selectionEnd=s+4;
+      }
+    });
+    ta.addEventListener('input',function(){ answers[cur]=ta.value; });
+  }else{
+    $('examBody').querySelector('.opts').addEventListener('click',function(e){
+      var o=e.target.closest('.opt'); if(!o)return;
+      var j=+o.dataset.j;
+      if(it.type==='multi'){
+        var arr=answers[cur], k=arr.indexOf(j);
+        if(k>=0) arr.splice(k,1); else arr.push(j);
+      }else answers[cur]=j;
+      renderQ();
+    });
+  }
+
+  var last=(cur===EXAM.length-1);
+  $('btnNext').style.display=last?'none':'inline-block';
+  $('btnFinish').style.display=last?'inline-block':'none';
+  renderDots();
+}
+function stashCode(){
+  var ta=$('codeIn');
+  if(ta) answers[cur]=ta.value;
+}
+$('btnNext').addEventListener('click',function(){
+  if(cur>=EXAM.length-1) return;
+  stashCode();
+  var msg=isAnswered(cur)
+    ? 'Lock this answer and move to the next question? You will NOT be able to come back.'
+    : 'No answer given! This question will be counted as a mistake, and you will NOT be able to come back. Continue anyway?';
+  if(!window.confirm(msg)) return;
+  cur++; renderQ();
+});
+$('btnFinish').addEventListener('click',function(){
+  stashCode();
+  var left=EXAM.length-EXAM.reduce(function(a,_,i){return a+(isAnswered(i)?1:0);},0);
+  if(left>0 && !window.confirm(left+' question(s) have no answer yet. Finish anyway?')) return;
+  finishExam(false);
+});
+
+/* ---------- grading ---------- */
+function soft(s){
+  return String(s).toLowerCase().replace(/['"]/g,'"')
+    .replace(/\s+/g,' ')
+    .replace(/\s*([()\[\]:,%*/+\-=<>!.])\s*/g,'$1')
+    .trim();
+}
+function gradeCode(it,answer){
+  var a=soft(answer);
+  var starterKept=String(it.starter).split('\n')
+    .map(function(l){return l.trim();})
+    .filter(function(l){return l.length>0;})
+    .every(function(l){return a.indexOf(soft(l))>=0;});
+  if(!starterKept) return {ok:false,reason:'The original code was changed or deleted \u2014 on the real exam you must keep it.'};
+  if(it.need && !it.need.every(function(t){return a.indexOf(soft(t))>=0;}))
+    return {ok:false,reason:'Some required parts of the solution are missing.'};
+  if(it.oneof && !it.oneof.every(function(g){return g.some(function(t){return a.indexOf(soft(t))>=0;});}))
+    return {ok:false,reason:'Some required parts of the solution are missing.'};
+  if(it.avoid && it.avoid.some(function(t){return a.indexOf(soft(t))>=0;}))
+    return {ok:false,reason:'The task asked you not to use that construction here.'};
+  return {ok:true,reason:''};
+}
+function sameSet(a,b){
+  if(!Array.isArray(a)||a.length!==b.length) return false;
+  var x=a.slice().sort().join(','), y=b.slice().sort().join(',');
+  return x===y;
+}
+function finishExam(timeout){
+  running=false; clearInterval(tick);
+  var score=0, wrong=0, parts={1:0,2:0,3:0}, items=[];
+  EXAM.forEach(function(it,i){
+    var a=answers[i], ok=false, youTxt='', corTxt='', extra='';
+    if(it.type==='code'){
+      var g=gradeCode(it,a||'');
+      ok=g.ok; extra=g.reason;
+      youTxt=null; corTxt=null;
+    }else if(it.type==='multi'){
+      ok=sameSet(a,it.ans);
+      youTxt=(a&&a.length)?a.slice().sort().map(function(j){return it.opts[j];}).join(',  '):'\u2014 no answer \u2014';
+      corTxt=it.ans.map(function(j){return it.opts[j];}).join(',  ');
+    }else{
+      ok=(a===it.ans);
+      youTxt=(a===null||a===undefined)?'\u2014 no answer \u2014':it.opts[a];
+      corTxt=it.opts[it.ans];
+    }
+    if(ok){ score+=it.pts; parts[it.part]+=it.pts; } else wrong++;
+    items.push({i:i,ok:ok,you:youTxt,cor:corTxt,extra:extra});
+  });
+  results={score:score,wrong:wrong,parts:parts,items:items,timeout:!!timeout};
+  addAttempt({t:Date.now(),s:score,p:score>=PASS,b:[parts[1],parts[2],parts[3]],w:wrong});
+  renderResult();
+  show('pResult');
+}
+
+/* ---------- results screen ---------- */
+function renderResult(){
+  var r=results, pass=r.score>=PASS;
+  $('gScore').textContent=r.score;
+  var arc=$('gArc'), C=402;
+  arc.style.stroke=pass?'#1f9d63':(r.score>=500?'#FABC1D':'#E4003D');
+  arc.style.strokeDashoffset=C;
+  setTimeout(function(){ arc.style.transition='stroke-dashoffset 1s ease'; arc.style.strokeDashoffset=C*(1-r.score/MAX_SCORE); },50);
+
+  var v=$('verdict');
+  v.textContent=pass?'\u2705 PASSED \u2014 great job!':'\u274C Not passed yet \u2014 '+PASS+' points needed';
+  v.className='verdict '+(pass?'pass':'fail');
+  var note=r.timeout?'\u23F0 Time ran out and the exam was submitted automatically. ':'';
+  note+=pass
+    ?'You are on track for the real Certiport exam. Review the mistakes below to make the result even stronger.'
+    :'Check every mistake below \u2014 each one shows the correct answer and a short explanation. Then try again and watch your score grow.';
+  $('verdictNote').textContent=note;
+
+  $('breakBox').innerHTML=[1,2,3].map(function(p){
+    var got=r.parts[p], mx=PART_MAX[p], pct=Math.round(got/mx*100);
+    var col=pct>=70?'var(--green)':pct>=40?'var(--gold)':'var(--red)';
+    return '<div class="brk"><b>'+PART_NAMES[p]+'</b><span class="nums">'+got+' / '+mx+'</span>'
+      +'<div class="meter"><i style="width:'+pct+'%;background:'+col+'"></i></div></div>';
+  }).join('');
+
+  renderReview(false);
+}
+function renderReview(showAll){
+  var r=results;
+  var list=r.items.filter(function(x){return showAll||!x.ok;});
+  $('revIntro').textContent = r.wrong===0
+    ? 'Perfect run \u2014 zero mistakes! Press the button below to review all answers.'
+    : (showAll?'All '+r.items.length+' questions:':'You made '+r.wrong+' mistake'+(r.wrong===1?'':'s')+'. Here is each one with the correct answer:');
+  $('revBox').innerHTML=list.map(function(x){
+    var it=EXAM[x.i];
+    var h='<div class="rev '+(x.ok?'right':'wrong')+'">'
+      +'<div class="rev-head"><span class="mark">'+(x.ok?'CORRECT':'MISTAKE')+'</span>'
+      +'<span class="where">Q'+(x.i+1)+' &middot; '+PART_NAMES[it.part]+' &middot; '+(x.ok?it.pts:0)+' / '+it.pts+' pts</span></div>'
+      +'<div class="q-text">'+esc(it.q)+'</div>';
+    if(it.code) h+='<pre class="mini">'+esc(it.code)+'</pre>';
+    if(it.type==='code'){
+      h+='<div class="ans-line"><b>Your code:</b></div><pre class="mini">'+esc(answers[x.i]||'')+'</pre>';
+      if(!x.ok && x.extra) h+='<div class="ans-line you">'+esc(x.extra)+'</div>';
+      h+='<div class="ans-line"><b>Model solution:</b></div><pre class="mini">'+esc(it.sol)+'</pre>';
+    }else{
+      h+='<div class="ans-line"><b>Your answer:</b> <span class="'+(x.ok?'cor':'you')+'">'+esc(x.you)+'</span></div>';
+      if(!x.ok) h+='<div class="ans-line"><b>Correct answer:</b> <span class="cor">'+esc(x.cor)+'</span></div>';
+    }
+    h+='<div class="why">&#128161; '+esc(it.e)+'</div></div>';
+    return h;
+  }).join('') || '<div class="hist-empty">Nothing to show.</div>';
+  $('btnShowAll').textContent=showAll?'Show only mistakes':'Show all answers';
+  $('btnShowAll').dataset.all=showAll?'1':'';
+}
+$('btnShowAll').addEventListener('click',function(){ renderReview(!$('btnShowAll').dataset.all); });
+
+/* ---------- wiring ---------- */
+$('btnStart').addEventListener('click',startExam);
+$('btnRetake').addEventListener('click',startExam);
+$('btnHome').addEventListener('click',function(){ renderHist(); show('pHome'); });
+$('btnExport').addEventListener('click',exportHist);
+$('btnExport2').addEventListener('click',exportHist);
+$('btnImport').addEventListener('click',function(){ $('fileIn').click(); });
+$('fileIn').addEventListener('change',function(){ if(this.files[0]) importHist(this.files[0]); this.value=''; });
+window.addEventListener('beforeunload',function(e){ if(running){ e.preventDefault(); e.returnValue=''; } });
+
+renderHist();
+</script>
+</body>
+</html>
